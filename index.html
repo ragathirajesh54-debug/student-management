@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Management Portal</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+    margin:0;
+    font-family:'Poppins',sans-serif;
+    background: linear-gradient(135deg,#5f60ce,#8f94fb);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    text-align:center;
+}
+
+.container{
+    width:100%;
+}
+
+h1{
+    color:white;
+    margin-bottom:40px;
+}
+
+.cards{
+    display:flex;
+    justify-content:center;
+    gap:40px;
+    flex-wrap:wrap;
+}
+
+.card{
+    background:white;
+    width:250px;
+    padding:30px 20px;
+    border-radius:15px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.2);
+    transition:0.3s;
+    cursor:pointer;
+}
+
+.card:hover{
+    transform:translateY(-10px);
+}
+
+.card img{
+    width:60px;
+    margin-bottom:15px;
+}
+
+.card h3{
+    margin:10px 0 5px;
+    color:#444;
+}
+
+.card p{
+    font-size:14px;
+    color:#777;
+}
+
+.student-card{
+    margin-top:40px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Welcome to Student Management Portal</h1>
+
+<div class="cards">
+
+    <div class="card" onclick="location.href='superadmin.html'">
+    <img src="https://cdn-icons-png.flaticon.com/512/1828/1828640.png">
+    <h3>Super Admin</h3>
+    <p>Manage Colleges</p>
+</div>
+    <div class="card" onclick="location.href='collegeadmin.html'">
+    <img src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png">
+    <h3>College Admin</h3>
+    <p>Manage Students</p>
+</div>
+</div>
+
+<div class="cards student-card">
+<div class="card" onclick="location.href='student.html'">
+    <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png">
+    <h3>Student</h3>
+    <p>View Report</p>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+    
+
+</body>
+</html>
