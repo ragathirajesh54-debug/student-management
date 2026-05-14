@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>College Admin Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+body{
+margin:0;
+font-family:'Poppins',sans-serif;
+background:linear-gradient(135deg,#5f60ce,#8f94fb);
+padding:25px;
+}
+
+h1{color:white;}
+
+.container{
+display:flex;
+gap:20px;
+flex-wrap:wrap;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:15px;
+box-shadow:0 8px 20px rgba(0,0,0,0.2);
+flex:1;
+min-width:300px;
+}
+
+input,select{
+width:100%;
+padding:8px;
+margin-bottom:10px;
+border-radius:8px;
+border:1px solid #ccc;
+}
+
+button{
+padding:6px 12px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+color:white;
+margin-right:5px;
+}
+
+.primary{background:#5f60ce;}
+.delete{background:red;}
+.edit{background:orange;}
+.logout{background:black; float:right;}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:10px;
+}
+
+th,td{
+padding:8px;
+border-bottom:1px solid #ddd;
+font-size:14px;
+}
+th{background:#f0f0f0;}
+</style>
+</head>
+
+<body>
+
+<h1>College Admin Dashboard
+<button class="logout" onclick="location.href='index.html'">Logout</button>
+</h1>
+
+<div class="container">
+
+<!-- Add Student -->
+<div class="card">
+<h2>Add Student</h2>
+<input type="text" id="roll" placeholder="Roll Number">
+<input type="text" id="name" placeholder="Student Name">
+<button class="primary" onclick="addStudent()">Add Student</button>
+</div>
+
+<!-- Add Subject -->
+<div class="card">
+<h2>Add Subject</h2>
+<input type="text" id="subjectName" placeholder="Subject Name">
+<button class="primary" onclick="addSubject()">Add Subject</button>
+</div>
+
+<!-- Add Exam -->
+<div class="card">
+<h2>Add Exam Type</h2>
+<input type="text" id="examName" placeholder="Exam Type (Mid/Sem)">
+<button class="primary" onclick="addExam()">Add Exam</button>
+</div>
+
+<!-- Upload Marks -->
+<div class="card">
+<h2>Upload Marks</h2>
+
+<select id="studentSelect"></select>
+<select id="subjectSelect"></select>
+<select id="examSelect"></select>
+
+<input type="number" id="marks" placeholder="Marks">
+<button class="primary" onclick="uploadMarks()">Upload</button>
+
+</div>
+
+<!-- Student Table -->
+<div class="card" style="flex:100%;">
+<h2>Students</h2>
+
+<table id="studentTable">
+<tr>
+<th>Roll</th>
+<th>Name</th>
+<th>Total</th>
+<th>Grade</th>
+<th>Action</th>
+</tr>
+</table>
+
+</div>
+
+</div>
+
+<script>
+
+let students = JSON.parse(localStorage.getItem("students")) || [];
+let subjects = JSON.parse(localStorage.getItem("subjects")) || [];
+let exams = JSON.parse(localStorage.getItem("exams")) || [];
+
+function save(){
+localStorage.setItem("students",JSON.stringify(students));
+localStorage.setItem("subjects",JSON.stringify(subjects));
+localStorage.setItem("exams",JSON.stringify(exams));
+}
+
+function addStudent(){
+let roll=document.getElementById("roll").value;
+let name=document.getElementById("name").value;
+
+if(roll==""||name==""){alert("Fill all fields");return;}
+
+students.push({roll,name,marks:[]});
+save();
+displayStudents();
+updateDropdowns();
+document.getElementById("roll").value="";
+document.getElementById("name").value="";
+}
+
+function addSubject(){
+let sub=document.getElementById("subjectName").value;
+if(sub==""){alert("Enter subject");return;}
+subjects.push(sub);
+save();
+updateDropdowns();
+document.getElementById("subjectName").value="";
+}
+
+function addExam(){
+let ex=document.getElementById("examName").value;
+if(ex==""){alert("Enter exam");return;}
+exams.push(ex);
+save();
+updateDropdowns();
+document.getElementById("examName").value="";
+}
+
+function uploadMarks(){
+let sIndex=document.getElementById("studentSelect").value;
+let subject=document.getElementById("subjectSelect").value;
+let exam=document.getElementById("examSelect").value;
+let marks=document.getElementById("marks").value;
+
+if(sIndex==""||subject==""||exam==""||marks==""){alert("Fill all");return;}
+
+students[sIndex].marks.push(Number(marks));
+save();
+displayStudents();
+document.getElementById("marks").value="";
+}
+
+function displayStudents(){
+let table=document.getElementById("studentTable");
+table.innerHTML=`<tr>
+<th>Roll</th>
+<th>Name</th>
+<th>Total</th>
+<th>Grade</th>
+<th>Action</th>
+</tr>`;
+
+students.forEach((s,index)=>{
+let total=s.marks.reduce((a,b)=>a+b,0);
+let grade="";
+
+if(total>=300) grade="A";
+else if(total>=200) grade="B";
+else if(total>=100) grade="C";
+else grade="Fail";
+
+table.innerHTML+=`
+<tr>
+<td>${s.roll}</td>
+<td>${s.name}</td>
+<td>${total}</td>
+<td>${grade}</td>
+<td>
+<button class="edit" onclick="editStudent(${index})">Edit</button>
+<button class="delete" onclick="deleteStudent(${index})">Delete</button>
+</td>
+</tr>`;
+});
+}
+
+function deleteStudent(index){
+students.splice(index,1);
+save();
+displayStudents();
+updateDropdowns();
+}
+
+function editStudent(index){
+let newName=prompt("Enter New Name",students[index].name);
+if(newName!=null){
+students[index].name=newName;
+save();
+displayStudents();
+}
+}
+
+function updateDropdowns(){
+
+let sSelect=document.getElementById("studentSelect");
+sSelect.innerHTML="<option value=''>Select Student</option>";
+students.forEach((s,i)=>{
+sSelect.innerHTML+=`<option value='${i}'>${s.name}</option>`;
+});
+
+let subSelect=document.getElementById("subjectSelect");
+subSelect.innerHTML="<option value=''>Select Subject</option>";
+subjects.forEach(sub=>{
+subSelect.innerHTML+=`<option>${sub}</option>`;
+});
+
+let examSelect=document.getElementById("examSelect");
+examSelect.innerHTML="<option value=''>Select Exam</option>";
+exams.forEach(ex=>{
+examSelect.innerHTML+=`<option>${ex}</option>`;
+});
+}
+
+displayStudents();
+updateDropdowns();
+
+</script>
+
+</body>
+</html>
