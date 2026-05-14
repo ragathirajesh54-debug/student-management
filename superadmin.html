@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Super Admin Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+body{
+margin:0;
+font-family:'Poppins',sans-serif;
+background:linear-gradient(135deg,#5f60ce,#8f94fb);
+padding:30px;
+}
+
+h1{color:white;}
+
+.container{
+display:flex;
+gap:20px;
+flex-wrap:wrap;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:15px;
+box-shadow:0 8px 20px rgba(0,0,0,0.2);
+flex:1;
+min-width:320px;
+}
+
+input{
+width:100%;
+padding:10px;
+margin-bottom:10px;
+border-radius:8px;
+border:1px solid #ccc;
+}
+
+button{
+padding:6px 12px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+color:white;
+}
+
+.create{background:#5f60ce;}
+.block{background:red;}
+.unblock{background:green;}
+.edit{background:orange;}
+.logout{background:black; float:right;}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:10px;
+}
+
+th,td{
+padding:8px;
+border-bottom:1px solid #ddd;
+font-size:14px;
+}
+th{background:#f0f0f0;}
+</style>
+</head>
+
+<body>
+
+<h1>Super Admin Dashboard
+<button class="logout" onclick="location.href='index.html'">Logout</button>
+</h1>
+
+<div class="container">
+
+<!-- Create College -->
+<div class="card">
+<h2>Create College</h2>
+<input type="text" id="collegeName" placeholder="College Name">
+<input type="email" id="collegeEmail" placeholder="College Email">
+<input type="password" id="collegePass" placeholder="Password">
+<button class="create" onclick="addCollege()">Create</button>
+</div>
+
+<!-- Change Password -->
+<div class="card">
+<h2>Change Admin Password</h2>
+<input type="password" id="newPass" placeholder="New Password">
+<button class="create" onclick="changePassword()">Update Password</button>
+</div>
+
+<!-- College List -->
+<div class="card" style="flex:100%;">
+<h2>Registered Colleges</h2>
+
+<table id="collegeTable">
+<tr>
+<th>Name</th>
+<th>Email</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</table>
+
+</div>
+
+</div>
+
+<script>
+
+let colleges = JSON.parse(localStorage.getItem("colleges")) || [];
+
+function saveData(){
+localStorage.setItem("colleges", JSON.stringify(colleges));
+}
+
+function addCollege(){
+
+let name = document.getElementById("collegeName").value;
+let email = document.getElementById("collegeEmail").value;
+let pass = document.getElementById("collegePass").value;
+
+if(name=="" || email=="" || pass==""){
+alert("Fill all fields");
+return;
+}
+
+colleges.push({name,email,pass,status:"Active"});
+saveData();
+displayColleges();
+
+document.getElementById("collegeName").value="";
+document.getElementById("collegeEmail").value="";
+document.getElementById("collegePass").value="";
+}
+
+function displayColleges(){
+
+let table = document.getElementById("collegeTable");
+table.innerHTML = `
+<tr>
+<th>Name</th>
+<th>Email</th>
+<th>Status</th>
+<th>Action</th>
+</tr>`;
+
+colleges.forEach((college,index)=>{
+
+table.innerHTML += `
+<tr>
+<td>${college.name}</td>
+<td>${college.email}</td>
+<td>${college.status}</td>
+<td>
+<button class="edit" onclick="editCollege(${index})">Edit</button>
+${college.status=="Active"
+? `<button class="block" onclick="blockCollege(${index})">Block</button>`
+: `<button class="unblock" onclick="unblockCollege(${index})">Unblock</button>`
+}
+</td>
+</tr>`;
+});
+}
+
+function blockCollege(index){
+colleges[index].status="Blocked";
+saveData();
+displayColleges();
+}
+
+function unblockCollege(index){
+colleges[index].status="Active";
+saveData();
+displayColleges();
+}
+
+function editCollege(index){
+
+let newName = prompt("Enter New College Name", colleges[index].name);
+
+if(newName!=null){
+colleges[index].name = newName;
+saveData();
+displayColleges();
+}
+}
+
+function changePassword(){
+let newPass = document.getElementById("newPass").value;
+
+if(newPass==""){
+alert("Enter new password");
+return;
+}
+
+localStorage.setItem("adminPass", newPass);
+alert("Password Updated Successfully");
+document.getElementById("newPass").value="";
+}
+
+displayColleges();
+
+</script>
+
+</body>
+</html>
